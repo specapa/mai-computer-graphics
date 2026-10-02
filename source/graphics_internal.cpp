@@ -228,6 +228,14 @@ void drawImGUI() {
 }
 
 bool rebuildSwapchain(uint32_t width, uint32_t height) {
+	if (width == 0 || height == 0) {
+		width = context.swapchain_extent.width;
+		height = context.swapchain_extent.height;
+	}
+	if (width == 0 || height == 0) {
+		return false;
+	}
+
 	vkQueueWaitIdle(context.graphics_queue);
 
 	vkb::SwapchainBuilder sb(context.physical_device, context.device, vk_surface,
@@ -766,8 +774,14 @@ void submitAndPresent() {
 	if (result == VK_ERROR_OUT_OF_DATE_KHR ||
 	    result == VK_SUBOPTIMAL_KHR ||
 	    vk_swapchain_resize_require) {
-		rebuildSwapchain(vk_swapchain_resize_width, vk_swapchain_resize_height);
-	} else {
+		const uint32_t width = vk_swapchain_resize_width != 0
+			? vk_swapchain_resize_width
+			: context.swapchain_extent.width;
+		const uint32_t height = vk_swapchain_resize_height != 0
+			? vk_swapchain_resize_height
+			: context.swapchain_extent.height;
+		rebuildSwapchain(width, height);
+	} else if (result != VK_SUCCESS) {
 		std::cerr << "Failed to present Vulkan swapchain image\n";
 	}
 }

@@ -17,7 +17,7 @@ namespace {
 constexpr int32_t default_window_width = 1280;
 constexpr int32_t default_window_height = 720;
 
-constexpr char default_window_title[] = "Vulkan Starter App";
+constexpr char default_window_title[] = "Лабораторная работа 1 — икосаэдр";
 
 GLFWwindow* glfw_window;
 
@@ -52,6 +52,27 @@ int main() {
 		std::cerr << "Failed to create ImGUI context\n";
 		status = EXIT_FAILURE;
 		goto err_imgui_init;
+	}
+
+	{
+		const char* font_paths[] = {
+			"C:\\Windows\\Fonts\\arial.ttf",
+			"/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+			"/usr/share/fonts/TTF/DejaVuSans.ttf",
+		};
+
+		ImFont* font = nullptr;
+		for (const char* path : font_paths) {
+			font = ImGui::GetIO().Fonts->AddFontFromFileTTF(
+				path, 18.0f, nullptr, ImGui::GetIO().Fonts->GetGlyphRangesCyrillic());
+			if (font != nullptr) {
+				break;
+			}
+		}
+
+		if (font == nullptr) {
+			ImGui::GetIO().Fonts->AddFontDefault();
+		}
 	}
 
 	if (!ImGui_ImplGlfw_InitForVulkan(glfw_window, true)) {
