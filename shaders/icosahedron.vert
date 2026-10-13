@@ -1,21 +1,32 @@
 #version 450
 
 layout(location = 0) in vec3 in_position;
-layout(location = 1) in vec3 in_color;
+layout(location = 1) in vec3 in_normal;
+layout(location = 2) in vec3 in_color;
 
-layout(location = 0) out vec3 v_color;
-layout(location = 1) out vec3 v_world;
+layout(location = 0) out vec3 v_world;
+layout(location = 1) out vec3 v_normal;
+layout(location = 2) out vec3 v_color;
 
-layout(set = 0, binding = 0) uniform ObjectUniforms {
-	mat4 mvp;
-	mat4 model;
-	vec4 tint;
+layout(set = 0, binding = 0) uniform SceneUniforms {
+	mat4 view_projection;
 	vec4 camera_position;
-} u;
+	vec4 ambient;
+	vec4 directional_direction;
+	vec4 directional_color;
+	ivec4 light_counts;
+} scene;
+
+layout(set = 1, binding = 0) uniform ModelUniforms {
+	mat4 model;
+	vec4 albedo;
+	vec4 specular;
+} model;
 
 void main() {
-	vec4 world = u.model * vec4(in_position, 1.0);
+	vec4 world = model.model * vec4(in_position, 1.0);
 	v_world = world.xyz;
-	v_color = in_color * u.tint.rgb;
-	gl_Position = u.mvp * vec4(in_position, 1.0);
+	v_normal = mat3(transpose(inverse(model.model))) * in_normal;
+	v_color = in_color;
+	gl_Position = scene.view_projection * world;
 }

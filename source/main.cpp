@@ -17,7 +17,7 @@ namespace {
 constexpr int32_t default_window_width = 1280;
 constexpr int32_t default_window_height = 720;
 
-constexpr char default_window_title[] = "Лабораторная работа 1 — икосаэдр";
+constexpr char default_window_title[] = "Лабораторная работа 2 — камера и свет";
 
 GLFWwindow* glfw_window;
 
