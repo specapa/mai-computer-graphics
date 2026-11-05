@@ -3,8 +3,16 @@
 layout(location = 0) in vec3 v_world;
 layout(location = 1) in vec3 v_normal;
 layout(location = 2) in vec3 v_color;
+layout(location = 3) in vec2 v_uv;
 
 layout(location = 0) out vec4 out_color;
+
+layout(push_constant) uniform PushConstants {
+	float time;
+	int fancy;
+	float uv_scale;
+	float modulation;
+} push;
 
 layout(set = 0, binding = 0) uniform SceneUniforms {
 	mat4 view_projection;
@@ -41,6 +49,20 @@ layout(set = 1, binding = 0) uniform ModelUniforms {
 	vec4 specular;
 } model;
 
+layout(set = 1, binding = 1) uniform sampler2D albedo_map;
+
+vec3 sampleAlbedo() {
+	if (push.fancy == 0) {
+		return texture(albedo_map, v_uv).rgb;
+	}
+	vec2 scrolling = v_uv + vec2(push.time * 0.05, 0.0);
+	vec2 scaled = v_uv * push.uv_scale + vec2(0.0, push.time * 0.08);
+	vec3 first = texture(albedo_map, scrolling).rgb;
+	vec3 second = texture(albedo_map, scaled).rgb;
+	float wave = 0.5 + 0.5 * sin(push.time * 2.0);
+	return mix(first, second, wave) * mix(vec3(1.0), vec3(push.modulation), wave);
+}
+
 vec3 blinn(vec3 normal, vec3 view_direction, vec3 light_direction, vec3 radiance, vec3 albedo, vec3 specular_color, float shininess) {
 	float diffuse_factor = max(dot(normal, light_direction), 0.0);
 	vec3 halfway = normalize(light_direction + view_direction);
@@ -55,7 +77,7 @@ void main() {
 		normal = -normal;
 	}
 
-	vec3 albedo = model.albedo.rgb * v_color;
+	vec3 albedo = model.albedo.rgb * v_color * sampleAlbedo();
 	vec3 specular_color = model.specular.rgb;
 	float shininess = max(model.specular.a, 1.0);
 	vec3 color = albedo * scene.ambient.rgb;
