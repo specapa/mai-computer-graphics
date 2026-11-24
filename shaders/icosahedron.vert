@@ -17,6 +17,7 @@ layout(set = 0, binding = 0) uniform SceneUniforms {
 	vec4 directional_direction;
 	vec4 directional_color;
 	ivec4 light_counts;
+	mat4 light_view_projection;
 } scene;
 
 layout(set = 1, binding = 0) uniform ModelUniforms {

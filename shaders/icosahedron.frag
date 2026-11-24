@@ -21,6 +21,7 @@ layout(set = 0, binding = 0) uniform SceneUniforms {
 	vec4 directional_direction;
 	vec4 directional_color;
 	ivec4 light_counts;
+	mat4 light_view_projection;
 } scene;
 
 struct PointLight {
@@ -43,6 +44,8 @@ layout(set = 0, binding = 2) readonly buffer SpotLights {
 	SpotLight lights[];
 } spot_lights;
 
+layout(set = 0, binding = 3) uniform sampler2DShadow shadow_map;
+
 layout(set = 1, binding = 0) uniform ModelUniforms {
 	mat4 model;
 	vec4 albedo;
@@ -50,6 +53,16 @@ layout(set = 1, binding = 0) uniform ModelUniforms {
 } model;
 
 layout(set = 1, binding = 1) uniform sampler2D albedo_map;
+
+float directionalShadow(vec3 world) {
+	vec4 clip = scene.light_view_projection * vec4(world, 1.0);
+	vec3 ndc = clip.xyz / clip.w;
+	vec2 uv = ndc.xy * 0.5 + 0.5;
+	if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0 || ndc.z < 0.0 || ndc.z > 1.0) {
+		return 1.0;
+	}
+	return texture(shadow_map, vec3(uv, ndc.z));
+}
 
 vec3 sampleAlbedo() {
 	if (push.fancy == 0) {
@@ -84,7 +97,8 @@ void main() {
 
 	vec3 sun_direction = normalize(-scene.directional_direction.xyz);
 	color += blinn(normal, view_direction, sun_direction, scene.directional_color.rgb * scene.directional_color.a,
-	               albedo, specular_color, shininess);
+	               albedo, specular_color, shininess) *
+	         directionalShadow(v_world);
 
 	for (int i = 0; i < scene.light_counts.x; ++i) {
 		vec3 to_light = point_lights.lights[i].position.xyz - v_world;
